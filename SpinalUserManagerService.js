@@ -60,6 +60,9 @@ angular.module("app.spinal-panel").factory("SpinalUserManagerService", [
     };
     factory.new_account = (user_name, password) => {
       let deferred = $q.defer();
+      // the hub creates an account for an admin only (SpinalHub 4.2.16, 4.5.1, 4.6.1): the admin's id and
+      // password, known once get_admin_id answered. spinal-core-connectorjs 2.7.2 sends the admin's session instead
+      // to the hubs that read it (4.5.2, 4.6.2)
       SpinalUserManager.new_account(
         options,
         user_name,
@@ -69,7 +72,8 @@ angular.module("app.spinal-panel").factory("SpinalUserManagerService", [
         },
         function(err) {
           deferred.reject(err);
-        }
+        },
+        admin.id ? { adminId: admin.id, adminPassword: admin.password } : undefined
       );
       return deferred.promise;
     };
